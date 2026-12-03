@@ -7,7 +7,7 @@
 | 자료 | 편집 원본·텍스트 | 제출 PDF | 분량 |
 |---|---|---|---|
 | 01 SSRD | [DOCX](../../01_Jammanbo_SSRD.docx) · [Markdown](../requirements/SSRD.md) | [PDF](../../output/pdf/01_Jammanbo_SSRD.pdf) | 5쪽 |
-| 02 UI/UX | [PPTX](../../02_Jammanbo_UIUX.pptx) · [v6 사본](../../output/pptx/02_Jammanbo_UIUX_v6.pptx) | [PDF](../../output/pdf/02_Jammanbo_UIUX.pdf) | 13슬라이드 |
+| 02 UI/UX | [PPTX](../../02_Jammanbo_UIUX.pptx) · [v6 보관본](../archive/uiux/02_Jammanbo_UIUX_v6.pptx) | [PDF](../../output/pdf/02_Jammanbo_UIUX.pdf) | 13슬라이드 |
 | 03 SSAD | [DOCX](../../03_Jammanbo_SSAD.docx) · [Markdown](../architecture/Application_Structure.md) | [PDF](../../output/pdf/03_Jammanbo_SSAD.pdf) | 12쪽 |
 
 ## 반영 내용

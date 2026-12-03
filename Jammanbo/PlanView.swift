@@ -1,20 +1,27 @@
+import EventKit
 import SwiftUI
 
 struct PlanView: View {
     @EnvironmentObject private var planStore: PlanStore
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var calendarImport = CalendarImportStore()
     @State private var eventTitle = ""
     @State private var eventTime = Date.now
     @State private var eventDuration = 60
     @State private var wakeDate = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
     @FocusState private var eventTitleFocused: Bool
-    private var recommendation: PlanRecommendation { planStore.recommendation(forWakeDate: wakeDate) }
+    private var calendarWindow: DateInterval { planStore.calendarEventWindow(forWakeDate: wakeDate) }
+    private var recommendation: PlanRecommendation {
+        planStore.recommendation(forWakeDate: wakeDate,
+            calendarEvents: calendarImport.events(in: calendarWindow).map(\.commitment))
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 7) {
-                        Text("이번 주 계획").font(.system(size: 28, weight: .bold, design: .rounded))
+                        Text("수면 계획").font(.system(size: 28, weight: .bold, design: .rounded))
                         Text("기상 날짜와 일정을 반영해 취침을 제안해요.")
                             .font(.subheadline).foregroundStyle(JammanboPalette.muted)
                     }
@@ -47,11 +54,12 @@ struct PlanView: View {
                             } else {
                                 Text("겹치는 일정이 없어 기상 목표에서 수면 목표를 뺀 시각을 제안합니다.")
                             }
-                            Text("수동 입력 일정의 시작·종료 시각과 30분 준비 시간을 사용한 단순 제안입니다. 이동 시간이나 의료적 적정 수면을 추정하지 않습니다.")
+                            Text("직접 입력하거나 캘린더에서 가져온 일정의 시각과 준비 시간 30분을 반영합니다.")
                                 .font(.caption).foregroundStyle(JammanboPalette.muted)
                         }
                         .font(.subheadline)
                     }
+                    CalendarImportCard(store: calendarImport, window: calendarWindow)
                     SoftCard {
                         VStack(alignment: .leading, spacing: 13) {
                             Label("직접 입력한 일정", systemImage: "calendar.badge.clock").foregroundStyle(JammanboPalette.accent)
@@ -85,7 +93,7 @@ struct PlanView: View {
                                         .accessibilityLabel("\(event.title) 삭제")
                                 }
                             }
-                            Text("기존에 시작 시각만 저장한 일정은 1시간 일정으로 표시합니다. 캘린더 계정과는 동기화하지 않습니다.")
+                            Text("기존에 시작 시각만 저장한 일정은 1시간 일정으로 표시합니다.")
                                 .font(.caption2).foregroundStyle(JammanboPalette.muted)
                         }
                     }
@@ -93,6 +101,13 @@ struct PlanView: View {
                 .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 32)
             }
             .scrollDismissesKeyboard(.interactively)
+            .task(id: calendarWindow) { calendarImport.refresh(for: calendarWindow) }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { calendarImport.refresh(for: calendarWindow) }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged).receive(on: DispatchQueue.main)) { _ in
+                calendarImport.refresh(for: calendarWindow)
+            }
             .onChange(of: eventTime) { _, _ in eventTitleFocused = false }
             .onChange(of: wakeDate) { _, _ in eventTitleFocused = false }
             .onChange(of: planStore.wakeMinutes) { _, _ in eventTitleFocused = false }

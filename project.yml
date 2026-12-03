@@ -31,6 +31,7 @@ targets:
         com.apple.developer.healthkit: true
     settings:
       base:
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: 잠만보가 선택한 캘린더의 일정을 읽어 취침 제안을 계산합니다. 일정은 수정하거나 외부로 보내지 않습니다.
         PRODUCT_BUNDLE_IDENTIFIER: com.team17.jammanbo
         TARGETED_DEVICE_FAMILY: "1,2"
     dependencies:
@@ -39,6 +40,7 @@ targets:
         link: false
       - sdk: PDFKit.framework
       - sdk: HealthKit.framework
+      - sdk: EventKit.framework
       - sdk: WatchConnectivity.framework
 
   JammanboWatch:

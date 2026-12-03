@@ -36,9 +36,15 @@ struct ReportSummary: Sendable {
 
 // Export projections contain only fields explicitly selected by the user.
 enum CheckInExportField: String, CaseIterable, Hashable, Sendable {
-    case mood, stress, caffeine, exercise
+    case mood, stress, caffeine, exercise, alcohol
     var label: String {
-        switch self { case .mood: return "기분"; case .stress: return "스트레스"; case .caffeine: return "오후 카페인"; case .exercise: return "전날 운동" }
+        switch self {
+        case .mood: return "기분"
+        case .stress: return "스트레스"
+        case .caffeine: return "오후 카페인"
+        case .exercise: return "전날 운동"
+        case .alcohol: return "전날 음주"
+        }
     }
 }
 
@@ -111,6 +117,7 @@ extension ReportSummary {
                 case .stress: return "스트레스: \(record.stress)"
                 case .caffeine: return "오후 카페인: \(record.caffeine ? "있음" : "없음")"
                 case .exercise: return "전날 \(record.exerciseLabel)"
+                case .alcohol: return "전날 \(record.alcoholLabel)"
                 }
             }
             return ExportCheckInRow(date: calendar.startOfDay(for: record.date), fields: fields)

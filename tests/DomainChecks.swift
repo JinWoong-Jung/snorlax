@@ -108,7 +108,7 @@ struct DomainChecks {
         expect(records.records.first?.date == newest.last?.date, "Record list is sorted by record time")
         expect(!CheckInRepository(defaults: defaults).insert(delayed), "Receipt ledger prevents redelivery even outside the visible 30 records")
         let selected = records.records[0]
-        records.update(id: selected.id, mood: "개운해요", stress: "낮음", caffeine: true)
+        records.update(id: selected.id, mood: "개운해요", stress: "낮음", caffeine: true, alcohol: nil)
         let edited = CheckInRepository(defaults: defaults).records.first!
         expect(edited.id == selected.id && edited.date == selected.date && edited.source == selected.source && edited.caffeine, "Editing preserves date and original source and persists changes")
         expect(!records.insert(selected) && records.records.first?.caffeine == true, "Retransmission must not undo a phone edit")
@@ -183,7 +183,7 @@ struct DomainChecks {
         let exerciseRepo = CheckInRepository(defaults: defaults)
         exerciseRepo.insert(exercised)
         expect(CheckInRepository(defaults: defaults).records.first(where: { $0.id == exercised.id })?.exercise == true, "Exercise persists through reload")
-        exerciseRepo.update(id: exercised.id, mood: "changed", stress: "낮음", caffeine: false, exercise: false)
+        exerciseRepo.update(id: exercised.id, mood: "changed", stress: "낮음", caffeine: false, exercise: false, alcohol: nil)
         expect(CheckInRepository(defaults: defaults).records.first(where: { $0.id == exercised.id })?.exercise == false, "Exercise edits persist")
         let exerciseMessage = CheckInMessage(timestamp: now.timeIntervalSince1970, mood: "괜찮아요", stress: "보통", caffeine: false, exercise: true)
         expect(CheckInMessage(payload: exerciseMessage.payload)?.exercise == true, "Exercise survives Watch wire format")
@@ -210,6 +210,50 @@ struct DomainChecks {
         expect(AnalysisService.answer(question: "요즘 몇 시간 자?", summary: exerciseSummary).text.contains("평균"), "Average paraphrase")
         expect(AnalysisService.answer(question: "운동하고 커피 마신 날", summary: exerciseSummary).evidence.contains("조건 선택"), "Multiple factors request clarification instead of choosing one silently")
         expect(AnalysisService.answer(question: "어떤 기준으로 의미 있는 변화야?", summary: exerciseSummary).text.contains("통계적 유의성 기준이 아닙니다"), "Criteria question is supported")
+
+        expect(legacyRecord.alcohol == nil && CheckInMessage(payload: exerciseMessage.payload)?.alcohol == nil,
+            "Older phone and Watch records treat alcohol as unrecorded")
+        let alcoholMessage = CheckInMessage(mood: "괜찮아요", stress: "보통", caffeine: false, alcohol: false)
+        let storedAlcoholMessage = try JSONDecoder().decode(CheckInMessage.self, from: JSONEncoder().encode(alcoholMessage))
+        expect(CheckInMessage(payload: alcoholMessage.payload)?.alcohol == false && storedAlcoholMessage.alcohol == false,
+            "A recorded no survives both Watch transfer and outbox persistence")
+        let before = CheckIn(date: day(0).addingTimeInterval(6), mood: "보통", stress: "보통", caffeine: false, source: "iPhone", alcohol: true)
+        exerciseRepo.insert(before)
+        exerciseRepo.update(id: before.id, mood: before.mood, stress: before.stress, caffeine: before.caffeine, alcohol: false)
+        expect(CheckInRepository(defaults: defaults).records.first { $0.id == before.id }?.alcohol == false,
+            "Editing a saved check-in preserves an explicit alcohol value after reopening")
+        let alcoholNights = nights + [night(-4, minutes: 600)]
+        let alcoholCheckIns = (0...4).map { i in
+            CheckIn(date: day(-i).addingTimeInterval(10), mood: "괜찮아요", stress: "보통", caffeine: false, source: "iPhone", alcohol: i == 4 ? nil : i < 2)
+        }
+        let alcoholSummary = summary(alcoholNights, alcoholCheckIns)
+        let alcoholQuestion = "술 마신 날 수면이 달랐나?"
+        let alcoholAnswer = AnalysisService.answer(question: alcoholQuestion, summary: alcoholSummary, calendar: calendar)
+        expect(alcoholAnswer.text.contains("2시간 0분 짧았습니다") && alcoholAnswer.evidence.contains("미기록 제외 1일"),
+            "Alcohol compares actual sleep groups without classifying unknown records as no")
+        var alcoholOptions = ReportExportOptions(summary: alcoholSummary, calendar: calendar)
+        alcoholOptions.dates = [day(0)]
+        alcoholOptions.includeSleepTotals = false
+        alcoholOptions.checkInFields = [.alcohol]
+        let alcoholExport = try alcoholSummary.export(options: alcoholOptions, calendar: calendar)
+        expect(alcoholExport.checkInRows.map(\.fields) == [["전날 음주 있음"]] && alcoholExport.sleepRows.isEmpty,
+            "The report includes alcohol only when selected and never adds unrelated fields")
+
+        let historySuite = "jammanbo.question-history-check.\(UUID().uuidString)"
+        let historyDefaults = UserDefaults(suiteName: historySuite)!
+        defer { historyDefaults.removePersistentDomain(forName: historySuite) }
+        let history = QuestionHistoryStore(defaults: historyDefaults)
+        history.append(question: " ? ", answer: alcoholAnswer)
+        history.append(question: " \(alcoholQuestion) ", answer: alcoholAnswer)
+        let original = history.entries.first!
+        let newerAnswer = AnalysisService.answer(question: alcoholQuestion, summary: summary([]), calendar: calendar)
+        history.append(question: alcoholQuestion, answer: newerAnswer)
+        let reopened = QuestionHistoryStore(defaults: historyDefaults)
+        expect(reopened.entries.count == 2 && reopened.entries.last?.question == alcoholQuestion && reopened.entries.last?.answer == alcoholAnswer,
+            "History drops empty submissions and reopens the original answer and evidence after asking again")
+        reopened.remove(ids: [original.id])
+        expect(QuestionHistoryStore(defaults: historyDefaults).entries.map(\.answer) == [newerAnswer],
+            "Deleting an entry persists without removing the other version of the question")
 
         // P05: choose a waking day and use actual event ends, including cross-midnight events.
         let planSuite = "jammanbo.plan-feedback.\(UUID().uuidString)"
@@ -239,6 +283,24 @@ struct DomainChecks {
         oldEventObject.removeValue(forKey: "endTime")
         let migratedEvent = try JSONDecoder().decode(PlanEvent.self, from: JSONSerialization.data(withJSONObject: oldEventObject))
         expect(migratedEvent.endTime.timeIntervalSince(migratedEvent.time) == 3600, "Legacy events migrate with a visible one-hour duration")
+
+        let calendarPlan = PlanStore(defaults: planDefaults)
+        let evening = day(2)
+        let morning = day(3)
+        let calendarWindow = calendarPlan.calendarEventWindow(forWakeDate: morning, calendar: calendar)
+        expect(calendarWindow.start == evening.addingTimeInterval(22.5 * 3600) && calendarWindow.end == morning.addingTimeInterval(7 * 3600),
+            "Calendar lookup includes the 30-minute preparation window before bedtime")
+        let course = PlanCommitment(title: "저녁 수업", start: evening.addingTimeInterval(21 * 3600), end: evening.addingTimeInterval(22.75 * 3600))
+        let importedOnly = calendarPlan.recommendation(forWakeDate: morning, calendar: calendar, calendarEvents: [course])
+        expect(importedOnly.bedtime == evening.addingTimeInterval(23.25 * 3600), "Calendar event ending before bedtime can still require preparation time")
+        calendarPlan.addEvent(title: "직접 입력", time: evening.addingTimeInterval(22 * 3600), endTime: evening.addingTimeInterval(23.5 * 3600))
+        let dinnerImport = PlanCommitment(title: "Google 저녁 약속", start: evening.addingTimeInterval(22 * 3600), end: morning)
+        let mixed = calendarPlan.recommendation(forWakeDate: morning, calendar: calendar, calendarEvents: [course, dinnerImport])
+        expect(mixed.conflictingEvents.count == 3 && mixed.bedtime == morning.addingTimeInterval(30 * 60) && mixed.shortfallMinutes == 90,
+            "Imported and manual events combine, including a Google calendar event ending at midnight")
+        let disconnected = PlanStore(defaults: planDefaults).recommendation(forWakeDate: morning, calendar: calendar)
+        expect(disconnected.conflictingEvents.map(\.title) == ["직접 입력"] && disconnected.bedtime == morning,
+            "Calendar snapshots are not retained in the saved plan and removing them preserves manual events")
 
         // P05: privacy projection is the generator's only input; consent gates every share attempt.
         let privacySummary = summary([night(0), night(-1)], [exercised])

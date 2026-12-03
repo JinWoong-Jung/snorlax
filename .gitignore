@@ -2,6 +2,14 @@
 /9주차/
 /.codex-build/
 /.jammanbo-git-metadata/
+/.local-archive/
+
+# Local coursework samples and submission packages
+/17_잠만보/
+/17_잠만보.zip
+/Jammanbo_Submission_*.zip
+/(필수) 팁스(TIPS) 기술창업기업 연구개발계획서 (샘플).pdf
+/꼬북_Cycle2.pdf
 
 # Xcode
 DerivedData/

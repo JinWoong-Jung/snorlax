@@ -2,6 +2,8 @@
 
 최초 결정 2026-11-02, 검증 범위 갱신 2026-11-07.
 
+> 이 문서는 당시의 검증 범위를 기록합니다. 현재 기능은 [README](README.md)를 참고하세요.
+
 ## 제품 구조
 
 잠만보는 SwiftUI 기반 iPhone 앱과 Apple Watch 동반 앱으로 구성한다. 수면 조회·분석·질문·목표·PDF는 iPhone이 담당하고, Watch는 기분·스트레스·카페인을 빠르게 입력한다. Watch 입력은 WatchConnectivity로 페어링된 iPhone에 비동기 전달한다.

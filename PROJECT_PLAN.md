@@ -2,6 +2,8 @@
 
 기준일 2026-11-07. 현재 기준 문서는 `docs/architecture/Application_Structure.md`와 통합 제출용 SSAD다. 제공받은 SSAD Application Structure 보완 문서는 참고 원본으로 보존한다.
 
+> 이 작업 계획은 11월 자료입니다. 현재 앱과 검증 상태는 [README](README.md)를 참고하세요.
+
 ## 목표와 제출물
 
 실제 사용 가능한 네이티브 프로토타입, 설계 문서와 사용자 검증 결과를 제출한다.

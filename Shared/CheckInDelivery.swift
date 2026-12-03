@@ -7,17 +7,19 @@ struct CheckInMessage: Codable, Equatable, Identifiable, Sendable {
     let stress: String
     let caffeine: Bool
     let exercise: Bool?
+    let alcohol: Bool?
 
-    init(id: UUID = UUID(), timestamp: Double = Date.now.timeIntervalSince1970, mood: String, stress: String, caffeine: Bool, exercise: Bool? = nil) {
+    init(id: UUID = UUID(), timestamp: Double = Date.now.timeIntervalSince1970, mood: String, stress: String, caffeine: Bool, exercise: Bool? = nil, alcohol: Bool? = nil) {
         self.id = id
         self.timestamp = timestamp
         self.mood = mood
         self.stress = stress
         self.caffeine = caffeine
         self.exercise = exercise
+        self.alcohol = alcohol
     }
 
-    private enum CodingKeys: CodingKey { case id, timestamp, mood, stress, caffeine, exercise }
+    private enum CodingKeys: CodingKey { case id, timestamp, mood, stress, caffeine, exercise, alcohol }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -27,6 +29,7 @@ struct CheckInMessage: Codable, Equatable, Identifiable, Sendable {
         stress = try values.decode(String.self, forKey: .stress)
         caffeine = try values.decode(Bool.self, forKey: .caffeine)
         exercise = try values.decodeIfPresent(Bool.self, forKey: .exercise)
+        alcohol = try values.decodeIfPresent(Bool.self, forKey: .alcohol)
     }
 
     init?(payload: [String: Any]) {
@@ -37,12 +40,14 @@ struct CheckInMessage: Codable, Equatable, Identifiable, Sendable {
               let stress = payload["stress"] as? String, !stress.isEmpty, stress.count <= 80,
               let caffeine = payload["caffeine"] as? Bool else { return nil }
         guard payload["exercise"] == nil || payload["exercise"] is Bool else { return nil }
-        self.init(id: id, timestamp: timestamp, mood: mood, stress: stress, caffeine: caffeine, exercise: payload["exercise"] as? Bool)
+        guard payload["alcohol"] == nil || payload["alcohol"] is Bool else { return nil }
+        self.init(id: id, timestamp: timestamp, mood: mood, stress: stress, caffeine: caffeine, exercise: payload["exercise"] as? Bool, alcohol: payload["alcohol"] as? Bool)
     }
 
     var payload: [String: Any] {
         var result: [String: Any] = ["kind": "checkIn", "id": id.uuidString, "timestamp": timestamp, "mood": mood, "stress": stress, "caffeine": caffeine]
         if let exercise { result["exercise"] = exercise }
+        if let alcohol { result["alcohol"] = alcohol }
         return result
     }
 

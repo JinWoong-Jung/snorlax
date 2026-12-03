@@ -23,12 +23,18 @@ struct PlanEvent: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
+struct PlanCommitment {
+    let title: String
+    let start: Date
+    let end: Date
+}
+
 struct PlanRecommendation {
     let baseBedtime: Date
     let bedtime: Date
     let wake: Date
     let fullGoalWake: Date
-    let conflictingEvents: [PlanEvent]
+    let conflictingEvents: [PlanCommitment]
     let availableMinutes: Int
     let shortfallMinutes: Int
     var isAdjusted: Bool { bedtime > baseBedtime }
@@ -43,6 +49,7 @@ final class PlanStore: ObservableObject {
     private static let wakeKey = "jammanbo.targetWakeMinutes"
     private static let sleepKey = "jammanbo.targetSleepMinutes"
     private static let eventsKey = "jammanbo.planEvents.v1"
+    private static let preparationTime: TimeInterval = 30 * 60
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -62,13 +69,22 @@ final class PlanStore: ObservableObject {
         return calendar.date(byAdding: .minute, value: -sleepGoalMinutes, to: wake) ?? wake
     }
 
+    /// Events that end in the preparation window can still delay bedtime.
+    func calendarEventWindow(forWakeDate date: Date, calendar: Calendar = .current) -> DateInterval {
+        DateInterval(start: suggestedBedtime(on: date, calendar: calendar).addingTimeInterval(-Self.preparationTime),
+                     end: wakeTime(on: date, calendar: calendar))
+    }
+
     /// The date identifies the intended waking day, so late-night events stay on the right night.
-    func recommendation(forWakeDate date: Date, calendar: Calendar = .current) -> PlanRecommendation {
+    func recommendation(forWakeDate date: Date, calendar: Calendar = .current,
+                        calendarEvents: [PlanCommitment] = []) -> PlanRecommendation {
         let wake = wakeTime(on: date, calendar: calendar)
         let base = suggestedBedtime(on: date, calendar: calendar)
-        let relevant = events.filter { $0.time < wake && $0.endTime.addingTimeInterval(30 * 60) > base }
-            .sorted { $0.time < $1.time }
-        let bedtime = relevant.reduce(base) { max($0, $1.endTime.addingTimeInterval(30 * 60)) }
+        let manualEvents = events.map { PlanCommitment(title: $0.title, start: $0.time, end: $0.endTime) }
+        let relevant = (manualEvents + calendarEvents)
+            .filter { $0.start < wake && $0.end > $0.start && $0.end.addingTimeInterval(Self.preparationTime) > base }
+            .sorted { $0.start < $1.start }
+        let bedtime = relevant.reduce(base) { max($0, $1.end.addingTimeInterval(Self.preparationTime)) }
         let available = max(0, Int(wake.timeIntervalSince(bedtime) / 60))
         return PlanRecommendation(baseBedtime: base, bedtime: bedtime, wake: wake,
             fullGoalWake: calendar.date(byAdding: .minute, value: sleepGoalMinutes, to: bedtime) ?? bedtime,

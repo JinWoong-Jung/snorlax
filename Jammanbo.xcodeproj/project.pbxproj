@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D7A510024277419184B9F721 /* CalendarImportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A510024277419184B9F722 /* CalendarImportStore.swift */; };
+		D7A510024277419184B9F723 /* CalendarImportCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A510024277419184B9F724 /* CalendarImportCard.swift */; };
+		D7A510024277419184B9F725 /* EventKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D7A510024277419184B9F726 /* EventKit.framework */; };
+		D7A510024277419184B9F727 /* QuestionHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A510024277419184B9F728 /* QuestionHistoryStore.swift */; };
 		02E92734BF3095422500E1E5 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 157443E2B1B29B6DA4BD6087 /* HealthKit.framework */; };
 		0E494A6CA5014E5EF19E9BBA /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 58C8D96034C3EA4A9E3B4388 /* WatchConnectivity.framework */; };
 		11C33128F20927DE1D673AA6 /* CheckInStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F3F3252C50011412EF8C0D9 /* CheckInStore.swift */; };
@@ -65,6 +69,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D7A510024277419184B9F722 /* CalendarImportStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Planning/CalendarImportStore.swift; sourceTree = "<group>"; };
+		D7A510024277419184B9F724 /* CalendarImportCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Planning/CalendarImportCard.swift; sourceTree = "<group>"; };
+		D7A510024277419184B9F728 /* QuestionHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analysis/QuestionHistoryStore.swift; sourceTree = "<group>"; };
+		D7A510024277419184B9F726 /* EventKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = EventKit.framework; path = System/Library/Frameworks/EventKit.framework; sourceTree = SDKROOT; };
 		0662A9CDAD5D4EB9401C8BD6 /* CheckIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckIn.swift; sourceTree = "<group>"; };
 		10093FE284004A68F6691937 /* ReportPDFGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportPDFGenerator.swift; sourceTree = "<group>"; };
 		157443E2B1B29B6DA4BD6087 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
@@ -106,6 +114,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				02E92734BF3095422500E1E5 /* HealthKit.framework in Frameworks */,
+				D7A510024277419184B9F725 /* EventKit.framework in Frameworks */,
 				9A56DB690B75F3327CBCDE87 /* WatchConnectivity.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -153,6 +162,7 @@
 			isa = PBXGroup;
 			children = (
 				157443E2B1B29B6DA4BD6087 /* HealthKit.framework */,
+				D7A510024277419184B9F726 /* EventKit.framework */,
 				58C8D96034C3EA4A9E3B4388 /* WatchConnectivity.framework */,
 			);
 			name = Frameworks;
@@ -214,7 +224,10 @@
 				3A01E32DE5066AD7D89999B9 /* SleepNormalizer.swift */,
 				0EB8F2FD12B58DA5594A9203 /* ReportSummary.swift */,
 				599ABBA2F19C5E7A5F52963B /* PlanStore.swift */,
+				D7A510024277419184B9F722 /* CalendarImportStore.swift */,
+				D7A510024277419184B9F724 /* CalendarImportCard.swift */,
 				8533F868099713DC996C3B6C /* AnalysisService.swift */,
+				D7A510024277419184B9F728 /* QuestionHistoryStore.swift */,
 				6D6D9C657A2AEB4FF5180C96 /* AskView.swift */,
 				9A6DD46FAAB7497F3EC83D97 /* CheckInView.swift */,
 				975A838D006E0CABD3A0626D /* ContentView.swift */,
@@ -316,7 +329,10 @@
 				50EA4FF32A8B374875677596 /* SleepNormalizer.swift in Sources */,
 				1E58F0D589BA373C8924E35F /* ReportSummary.swift in Sources */,
 				DCFBBA176E1974ED259BAA07 /* PlanStore.swift in Sources */,
+				D7A510024277419184B9F721 /* CalendarImportStore.swift in Sources */,
+				D7A510024277419184B9F723 /* CalendarImportCard.swift in Sources */,
 				6F766C2DD7EB13C8D94536DA /* AnalysisService.swift in Sources */,
+				D7A510024277419184B9F727 /* QuestionHistoryStore.swift in Sources */,
 				2D983F78C386FFFAB1D1B8AD /* AskView.swift in Sources */,
 				98184D003EFFCB53A84E4858 /* CheckIn.swift in Sources */,
 				11C33128F20927DE1D673AA6 /* CheckInStore.swift in Sources */,
@@ -364,6 +380,7 @@
 				DEVELOPMENT_TEAM = 7HPULDX89S;
 				INFOPLIST_FILE = Jammanbo/Info.generated.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "잠만보";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "잠만보가 선택한 캘린더의 일정을 읽어 취침 제안을 계산합니다. 일정은 수정하거나 외부로 보내지 않습니다.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "수면 기록을 읽어 날짜별 수면 시간과 단계를 보여줍니다. 건강 데이터는 이 기기에 표시하기 위해서만 사용합니다.";
 				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -469,6 +486,7 @@
 				DEVELOPMENT_TEAM = 7HPULDX89S;
 				INFOPLIST_FILE = Jammanbo/Info.generated.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "잠만보";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "잠만보가 선택한 캘린더의 일정을 읽어 취침 제안을 계산합니다. 일정은 수정하거나 외부로 보내지 않습니다.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "수면 기록을 읽어 날짜별 수면 시간과 단계를 보여줍니다. 건강 데이터는 이 기기에 표시하기 위해서만 사용합니다.";
 				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
