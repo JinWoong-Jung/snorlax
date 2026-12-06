@@ -13,10 +13,10 @@
 | SSRD PDF | output/pdf/01_Jammanbo_SSRD.pdf | 실기기 검증에서 발견한 요구사항 변경 반영 |
 | UI/UX PDF | output/pdf/02_Jammanbo_UIUX.pdf, 루트 및 v5 PPTX 동기화 | 실제 사용자 피드백 반영 |
 | SSAD PDF | output/pdf/03_Jammanbo_SSAD.pdf, 통합 DOCX와 Markdown | 실기기 결과에 따른 제한과 설계 갱신 |
-| 작동 프로토타입 영상 | SwiftUI 앱, docs/submission/One_Minute_Demo_Script.md | 샘플 데이터 시연 촬영과 YouTube 링크 기록 |
+| 작동 프로토타입 영상 | SwiftUI 앱, [11월 시연 대본](docs/archive/demo-2026-11/One_Minute_Demo_Script.md) | 샘플 데이터 시연 촬영과 YouTube 링크 기록 |
 | 고객 피드백 분석 | 테스트 패킷과 DOCX 빈 양식 | 동의한 참여자 모집, 실제 사용 관찰, 익명화 분석 |
 
-MBOX라는 이름의 원본은 저장소에서 확인하지 못했다. UI/UX와 MBASE 참고 예시는 `9주차/`에 있으며, MBOX의 정확한 지칭은 과제 담당자에게 확인할 항목이다. 마감일·필수 참여자 수는 제공 자료에서 확정된 값만 사용한다. 이전 제안인 5~8명 또는 5~7일을 공식 기준으로 적지 않는다.
+MBOX라는 이름의 원본은 저장소에서 확인하지 못했다. UI/UX와 MBASE 참고 예시는 `local-reference/9주차/`에 있으며, MBOX의 정확한 지칭은 과제 담당자에게 확인할 항목이다. 마감일·필수 참여자 수는 제공 자료에서 확정된 값만 사용한다. 이전 제안인 5~8명 또는 5~7일을 공식 기준으로 적지 않는다.
 
 ## 플랫폼과 기능 기준
 

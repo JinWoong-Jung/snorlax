@@ -61,4 +61,4 @@ xcodebuild -project Jammanbo.xcodeproj -scheme Jammanbo \
 | SSAD 구조 명세 | [DOCX](03_Jammanbo_SSAD.docx) | [PDF](output/pdf/03_Jammanbo_SSAD.pdf) · [앱 구조](docs/architecture/Application_Structure.md) |
 | 고객 검증 보고서 | [DOCX](05_Jammanbo_Customer_Validation.docx) | [테스트 계획](docs/user-test/Customer_Test_Packet.md) · [피드백 반영 기록](docs/qa/Feedback_P03_P05_2026-11-08.md) |
 
-기존 제출 폴더와 영상은 로컬에서 관리합니다. 11월 영상은 이전 버전 시연이며, 최신 앱의 캘린더·음주·질문 이력은 현재 빌드에서 확인할 수 있습니다. 이전 HTML 프로토타입과 문서 초안은 [보관함](docs/archive/README.md)에 있습니다.
+최신 데모 영상은 `output/video/Jammanbo_Demo_86s_2026-12-04.mp4`에 로컬로 보관합니다. 재생 순서와 발표 멘트는 [데모 타임라인](docs/submission/Demo_Timeline_2026-12-04.md)에 있습니다. 11월 제출본은 `17_잠만보.zip`, 수업 참고자료는 `local-reference/`에서 관리합니다. 이전 HTML 프로토타입과 문서 초안은 [보관함](docs/archive/README.md)에 있습니다.

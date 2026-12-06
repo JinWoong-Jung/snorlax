@@ -1,21 +1,26 @@
+# macOS and local editing artifacts
 .DS_Store
-/9주차/
+~$*.docx
+~$*.pptx
+~$*.xlsx
+.~lock.*#
 /.codex-build/
-/.jammanbo-git-metadata/
-/.local-archive/
 
 # Local coursework samples and submission packages
+/local-reference/
+/.local-archive/
+/중간제출/
+/기말제출/
 /17_잠만보/
 /17_잠만보.zip
 /Jammanbo_Submission_*.zip
-/(필수) 팁스(TIPS) 기술창업기업 연구개발계획서 (샘플).pdf
-/꼬북_Cycle2.pdf
 
 # Xcode
 DerivedData/
 build/
 *.xcuserstate
 xcuserdata/
+*.xcresult/
 *.ipa
 *.app/
 
